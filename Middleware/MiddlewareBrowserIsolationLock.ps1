@@ -97,7 +97,7 @@ function middlewareBrowserIsolationLock{
 
                 $overlay.ShowInTaskbar = $false 
 
-                $imagePath = Join-Path (Split-Path $PSScriptRoot) "Helpers\rasamala-lock.png"
+                $imagePath = Join-Path (Split-Path $PSScriptRoot) "Helpers\cool-flame.gif"
                 $pictureBox = New-Object System.Windows.Forms.PictureBox
                 $pictureBox.ImageLocation = $imagePath
                 $pictureBox.SizeMode = [System.Windows.Forms.PictureBoxSizeMode]::Zoom 
