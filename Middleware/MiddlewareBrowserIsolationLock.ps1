@@ -97,34 +97,47 @@ function middlewareBrowserIsolationLock{
 
                 $overlay.ShowInTaskbar = $false 
 
+                $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+                $screenWidth  = [int]$bounds.Width
+                $screenHeight = [int]$bounds.Height
+
+                # 1. Ukuran GIF proporsional mengikuti resolusi layar
+                $gifWidth  = [int]($screenWidth * 0.30)
+                $gifHeight = [int]($screenHeight * 0.35)
+                $gap       = [int]($screenHeight * 0.025)
+
                 $imagePath = Join-Path (Split-Path $PSScriptRoot) "Helpers\cool-flame.gif"
                 $pictureBox = New-Object System.Windows.Forms.PictureBox
                 $pictureBox.ImageLocation = $imagePath
-                $pictureBox.SizeMode = [System.Windows.Forms.PictureBoxSizeMode]::Zoom 
-                $pictureBox.Size = New-Object System.Drawing.Size(120, 120)
-                    
-                $screenWidth = [int][System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Width
-                $posX = [int](($screenWidth / 2) - 60)
-                $pictureBox.Location = New-Object System.Drawing.Point($posX, 150)
-                    
-                $overlay.Controls.Add($pictureBox)
+                $pictureBox.SizeMode = [System.Windows.Forms.PictureBoxSizeMode]::Zoom
+                $pictureBox.Size = New-Object System.Drawing.Size($gifWidth, $gifHeight)
 
+                # 2. Label tanpa Dock agar tidak bertabrakan dengan GIF
                 $lbl = New-Object System.Windows.Forms.Label
                 $lbl.Text = "BROWSER LOCKED`nby S2025110106`nInput Session PIN"
                 $lbl.Font = New-Object System.Drawing.Font("Consolas", 28, [System.Drawing.FontStyle]::Bold)
                 $lbl.ForeColor = 'Red'
-                $lbl.Dock = 'Top'
-                $lbl.Height = 400
-                $lbl.TextAlign = 'BottomCenter'
-                $overlay.Controls.Add($lbl)
+                $lbl.Width = $screenWidth
+                $lbl.Height = [int]([System.Windows.Forms.TextRenderer]::MeasureText($lbl.Text, $lbl.Font).Height + 10)
+                $lbl.TextAlign = 'MiddleCenter'
 
+                # 3. Kolom PIN
                 $txtPin = New-Object System.Windows.Forms.TextBox
                 $txtPin.Font = New-Object System.Drawing.Font("Consolas", 24)
                 $txtPin.PasswordChar = '*'
                 $txtPin.Width = 200
-                $txtPin.Top = 450
-                $txtPin.Left = ([System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Width / 2) - 100
                 $txtPin.TextAlign = 'Center'
+
+                # 4. Pusatkan seluruh blok (GIF + Label + Input) secara vertikal & horizontal
+                $totalHeight = $pictureBox.Height + $gap + $lbl.Height + $gap + $txtPin.Height
+                $startY = [int](($screenHeight - $totalHeight) / 2)
+
+                $pictureBox.Location = New-Object System.Drawing.Point([int](($screenWidth - $pictureBox.Width) / 2), $startY)
+                $lbl.Location = New-Object System.Drawing.Point(0, ($pictureBox.Bottom + $gap))
+                $txtPin.Location = New-Object System.Drawing.Point([int](($screenWidth - $txtPin.Width) / 2), ($lbl.Bottom + $gap))
+
+                $overlay.Controls.Add($pictureBox)
+                $overlay.Controls.Add($lbl)
                 $overlay.Controls.Add($txtPin)
 
                 $txtPin.Add_KeyDown({
